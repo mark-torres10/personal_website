@@ -28,15 +28,19 @@ When we look at the weather report, we expect the first scenario to be true. If 
 
 ## What role calibration plays in machine learning
 
-The purpose of building machine learning models is to predict some value. This might be the weather tomorrow, the change in a stock price, or what the next token in a text is (which is what LLMs do).
+The purpose of building machine learning models is to predict some value. This might be the weather tomorrow, the change in a stock price, or a medical diagnosis.
 
-However, ...
+However, any prediction will have some degree of uncertainty. Calibration gives us a language for quantifying if the stated uncertainty of a prediction really matches how likely that prediction is to be true in practice.
+
+We might, for example, have a machine learning model that predicts if someone has cancer, but we would also want to know what percent probability the model assigns to the person having cancer, so that we can proceed accordingly. For a context like this, we would want the stated probability to be well-calibrated, so that whenever a model predicts that someone has a 20% chance of cancer, then 20% of the time they do truly have cancer.
 
 ### Deep dive: uncertainty in LLMs
 
+To better illustrate the role of calibration in seeing how well machine learning models can properly report probabilities and uncertainties, let's do a deep-dive into LLMs.
+
 #### LLM pretraining
 
-Consider an LLM. An LLM is a next-token predictor. For example, given "The capital of France is" into an LLM, we would want it to predict "Paris". How is a model trained to do this?
+An LLM is a next-token predictor. For example, given "The capital of France is" into an LLM, we would want it to predict "Paris". How is a model trained to do this?
 
 1. The string "The capital of France is" is transformed into an embedding.
 2. Through a series of transformer and MLP layers, it gets transformed into a hidden representation $h$.
@@ -105,11 +109,9 @@ Errata:
 - Gradient descent more heavily penalizes weights that lead to a higher distance from the correct token. This is why, when we look at the coffee example, the resulting probability of water is reduced by 0.02, while the probabilities of tea and juice are only reduced by 0.005 each.
 - A very large portion of the current innovation in LLM development nowadays is in post-training, where models are further refined to exhibit preferential behavior beyond just naive next-token prediction. That is out of scope in this section (we'll discuss it later).
 
-(An LLM learns an averaged-out representation).
-
-The training of LLMs pushes them to assign probability mass to outcomes. (LLMs want certainty, but some tasks are inherently uncertain).
-
 #### How calibrated are LLM responses?
+
+Can we ask an LLM how sure it is?
 
 (For things that are uncertain, we may want a sense of figuring out if the LLM's responses are well-calibrated. How well can an LLM express its own uncertainty? Lots of work on this!)
 
