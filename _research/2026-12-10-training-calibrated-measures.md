@@ -32,34 +32,99 @@ The purpose of building machine learning models is to predict some value. This m
 
 However, ...
 
-### Deep dive: modeling uncertainty in LLMs
+### Deep dive: uncertainty in LLMs
 
-Consider an LLM. An LLM is a next-token predictor. For example, given "The capital of France is" into an LLM, we would want it to predict "Paris". How does it go about this?
+#### LLM pretraining
+
+Consider an LLM. An LLM is a next-token predictor. For example, given "The capital of France is" into an LLM, we would want it to predict "Paris". How is a model trained to do this?
 
 1. The string "The capital of France is" is transformed into an embedding.
 2. Through a series of transformer and MLP layers, it gets transformed into a hidden representation $h$.
 3. This hidden representation is then projected onto an unembedding matrix, which takes as input the hidden representation $h$ and projects it against a vocabulary $V$ of possible tokens. This creates our *logits*, where each possible token (with dimensionality $|V|$) is weighted by the hidden representation $h$.
 4. These logits are then turned into a probability distribution by passing them into a softmax function.
-5. ...
+5. When we're just using ChatGPT ourselves and asking this question (aka *inference*), the model generally gives us whatever next token was most likely. We can modify this with the temperature parameter, which just weights the logits, before softmaxing, to more evenly distribute mass and make less likely tokens more likely to be sampled.
+6. When we're actually building an LLM (aka *training*), we use a loss function (typically something like the negative log-likelihood of the correct token).
+7. We then run backpropagation to update the weights in response to the gradient of the loss function.
 
-Caveats:
+The softmax function converts each token into a probability. In theory, every token might possibly come next, but part of the goal of LLM training is to push probability mass such that likely tokens get a noticeably higher probability assigned to them.
+
+$$p_i = \frac{\exp^{z_i}}{\sum_{j=1}^{|V|} \exp^{z_j}}$$
+
+For example, in our example, "The capital of France is", we may have the following table:
+
+| Token | Logit | Exponentiated | Probability |
+| --- | ---: | ---: | ---: |
+| Paris | 2 | 7.389 | 66.52% |
+| London | 1 | 2.718 | 24.47% |
+| Rome | 0 | 1.000 | 9.00% |
+
+We would want an LLM that pushes the logit value of the "Paris" token to be so high that the probability that it samples Paris is as close to 100% as possible, as this is a provably true fact.
+
+Errata:
 
 - Being a next-token predictor has been historically used as a slight against LLM intelligence. But I challenge you, predicting the next token consistently is quite hard, and requires a comprehensive representation of the world that some may call intelligence!
+- The loss function cares solely about the probability of the correct token, rather than any probability assigned to other tokens. However, during training, this objective ends up making incorrect tokens unlikely, as they'll receive a stronger downward gradient on their logits.
 
-Softmaxing across possible states... If we look at the cost function for an LLM:
+#### How does a model learn predictions with multiple possible outcomes?
 
-...
+We've now reviewed how LLMs are pretrained. We see that when there's a single provably right answer, LLMs are well-trained to predict that right answer (this is part of the reason why LLMs excel at verifiable tasks). However, let's now consider the case of LLMs being trained for outcomes that don't necessarily have one right answer.
 
+Consider the sentence "I would like to drink". There is no one right answer here.
+
+Let's say that in our training data, we have 100 instances of the phrase "I would like to drink...", with these as the next tokens:
+
+| Next token | Occurrences | Empirical probability |
+| --- | ---: | ---: |
+| Water | 50 | 0.50 |
+| Coffee | 30 | 0.30 |
+| Tea | 15 | 0.15 |
+| Juice | 5 | 0.05 |
+
+Let's say that the model initially has a uniform distribution, with all logits set to zero for these tokens (and let's assume the vocabulary only contains these tokens): $$z=[0,0,0,0]$$
+
+If we sample and apply softmax on this distribution, we get that all tokens are equally possible.
+
+$$p=[0.25, 0.25, 0.25, 0.25]$$
+
+Whenever the phrase is "I would like to drink...water", gradient descent will nudge the weights so that the following probability distribution will slightly favor water. This might look something like:
+
+$$p=[0.28, 0.24, 0.24, 0.24]$$
+
+However, let's say that the next phrase is "I would like to drink...coffee". In this case, gradient descent will nudge the weights to more strongly upweight the "coffee" token, so that our resulting probability distribution might look something like this:
+
+$$p=[0.26, 0.27, 0.235, 0.235]$$
+
+Over time, each training sample will slightly tug and pull the weights in a certain way. However, over hundreds of samples, hopefully the learned probability distribution approximates the ground truth distribution:
+
+$$\hat{p} \approx p = [0.50, 0.30, 0.15, 0.05]$$
+
+In this way, an LLM can learn next-token prediction tasks with multiple plausible outcomes in pretraining by closely approximating the distribution of predictions in its training set.
+
+Errata:
+
+- Gradient descent more heavily penalizes weights that lead to a higher distance from the correct token. This is why, when we look at the coffee example, the resulting probability of water is reduced by 0.02, while the probabilities of tea and juice are only reduced by 0.005 each.
+- A very large portion of the current innovation in LLM development nowadays is in post-training, where models are further refined to exhibit preferential behavior beyond just naive next-token prediction. That is out of scope in this section (we'll discuss it later).
+
+(An LLM learns an averaged-out representation).
 
 The training of LLMs pushes them to assign probability mass to outcomes. (LLMs want certainty, but some tasks are inherently uncertain).
 
-Some work (e.g., ...) considers using the probabilities...
+#### How calibrated are LLM responses?
+
+(For things that are uncertain, we may want a sense of figuring out if the LLM's responses are well-calibrated. How well can an LLM express its own uncertainty? Lots of work on this!)
+
+1. Some work (e.g., ...) considers using the probabilities, and using that directly.
+2. Other work just asks the LLMs what they think themselves. But LLMs are bad at reporting their own uncertainty.
 
 (Show that LLMs are often bad at calibrating their own probabilities - there's a few papers on this)
 
 This leaves some open questions around calibrating LLM responses:
 
-...
+## How can we think about calibration?
+
+1. How do we measure calibration?
+2. How do we measure calibration in training data?
+3. How do we measure calibration in model training?
 
 ## How do we measure calibration?
 
@@ -84,8 +149,9 @@ Training:
 I think good to discuss as the evolution of 3 concepts:
 
 1. RLHF
-2. RLVR
-3. RLCR
+2. DPO/PPO? (unsure if relevant to bring up here)
+3. RLVR
+4. RLCR
 
 An end-to-end worked out example:
 
