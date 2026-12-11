@@ -1,3 +1,15 @@
+---
+layout: single
+title: "Developing calibrated language models for subjective tasks: a primer"
+date: 2026-12-10 15:00:00 +0800
+classes: wide
+toc: true
+categories:
+- research
+- all_posts
+permalink: /research/2026-12-10-training-calibrated-measures
+---
+
 # Developing calibrated language models for subjective tasks: a primer
 
 ## What is calibration?
