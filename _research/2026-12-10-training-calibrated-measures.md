@@ -252,9 +252,24 @@ Consider the following questions that we might want an LLM to be able to answer:
 2. **Future outcomes**: "Will it rain tomorrow?": this is inherently uncertain, so the model can make a probabilistic prediction.
 3. **Subjective**: "Is this comment offensive?": this is subjective and dependent on context, interpretation, and individual human preferences.
 
-We'll focus specifically on subjective questions for the rest of the writeup. For these types of questions, simply asking more people to provide their answers would reduce epistemic uncertainty, but it doesn't account for ...
+We'll focus specifically on subjective questions for the rest of the writeup.
 
-### How do we measure the reliability of human annotators?
+Let's imagine asking 10,000 annotators to rate comments as offensive or not. Increasing the number of annotators lets us be more confident about the population-level level of agreement (reducing epistemic uncertainty). However, it doesn't actually tell us about whether an individual person would find the comment offensive (aleatoric uncertainty).
+
+For subjective tasks, we see that there is irreducible aleatoric uncertainty due to individual preferences and differences in annotators. We can learn aggregated population-level preferences without being able to make individual-level statements.
+
+## What if human annotators themselves are inconsistent?
+
+(a better lead-in sentence) When thinking about how our annotators play into measuring the uncertainty of subjective tasks, we consider a few questions:
+
+1. **Population representativeness**: ...
+
+What are some ways that human annotators can be uncertain (poorly calibrated? Inconsistent?)
+
+- poor training or annotations.
+- but also just legitimate differences in preferences, values, etc.
+
+### How do we measure the consistency and uncertainty of human annotators?
 
 - Cohen's kappa
 - Fleiss' kappa
@@ -265,14 +280,18 @@ More advanced techniques
 - xRR
 - kRR
 
-Measuring calibration:
+## Training calibrated models for subjective tasks?
 
-- ECE
-- Brier score
+### How can we define uncertainty as a training objective?
 
-## What type of data often needs calibration (need to work on naming?)
+Consider a machine learning model developed to learn subjective tasks. What exactly do we want it to learn?
 
-...
+1. Predicting the majority opinion: the model becomes good at predicting what the majority of annotators would rate as offensive or not.
+2. Sampling the opinion of a random person: the model can randomly sample from its learned distribution to predict if an individual annotator would find a comment offensive or not.
+
+Neither option is inherently wrong. However, a model that is strong at predicting the majority opinion might not be able to give a calibrated representation of the distribution of values in the population. For subjective tasks, we may want to have a way to learn the distribution of values, which lets us ask questions such as "what percentage of people would find this offensive" or "what subset of people would find this offensive".
+
+(Can models do this out of the box without being trained on it? I presume to some degree, but what goes wrong?)
 
 ## How do we train calibrated models?
 
@@ -289,7 +308,7 @@ I think good to discuss as the evolution of 3 concepts:
 
 Can break down across (1) optimization approaches and (2) reward signals. There are 3 kinds of reward signals: human feedback, verifiable rewards, and calibration rewards.
 
-(Better I think to frame this less as what each algorithm is, though we can breeze through an intro of each, and rather more around "what exactly is each approach/reward signal optimizing for w.r.t. calibration and subjective rewards?")
+(Better I think to frame this less as what each algorithm is, though we can breeze through an intro of each, and rather more around "what exactly is each approach/reward signal optimizing for w.r.t. calibration and subjective rewards?" How does RLHF treat subjective tasks? How about RLVR? How about RLCR?)
 
 An end-to-end worked out example:
 
