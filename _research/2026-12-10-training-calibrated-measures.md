@@ -66,7 +66,7 @@ We would want an LLM that pushes the logit value of the "Paris" token to be so h
 
 Errata:
 
-- Being a next-token predictor has been historically used as a slight against LLM intelligence. But I challenge you, predicting the next token consistently is quite hard, and requires a comprehensive representation of the world that some may call intelligence!
+- Being a next-token predictor has been historically used as a slight against LLM intelligence. However, I find this comment to show poor understanding of how LLMs generate the next token; in the same way, when people speak, you could call them "next-token speakers" since people speak one word at a time. I challenge you, predicting the next token consistently is quite hard, and requires a comprehensive representation of the world that some may call intelligence!
 - The loss function cares solely about the probability of the correct token, rather than any probability assigned to other tokens. However, during training, this objective ends up making incorrect tokens unlikely, as they'll receive a stronger downward gradient on their logits.
 
 #### How does a model learn predictions with multiple possible outcomes?
@@ -111,26 +111,117 @@ Errata:
 
 #### How calibrated are LLM responses?
 
-Can we ask an LLM how sure it is?
+Can we ask an LLM how sure it is? Whenever we use LLMs, we want to get a measure of how much we can trust the results. LLM calibration is a [very well-studied area of research](https://www.alphaxiv.org/abs/2311.08298), and this'll just be a high-level overview.
 
-(For things that are uncertain, we may want a sense of figuring out if the LLM's responses are well-calibrated. How well can an LLM express its own uncertainty? Lots of work on this!)
+LLM calibration is often measured in three ways:
 
-1. Some work (e.g., ...) considers using the probabilities, and using that directly.
-2. Other work just asks the LLMs what they think themselves. But LLMs are bad at reporting their own uncertainty.
+1. **Internal probabilities and logits**: Examine the logits and probabilities of models to see what weight it assigns to certain output tokens. The assumption implied here is that a higher logit value implies that a model is "more confident" about a certain answer. However, as past research shows (e.g., [this paper](https://www.alphaxiv.org/pdf/2412.14737)), a model assigning a high logit value is at best a directional signal that the model predicts that token to be the next likely completion, which is neither a statement about empirical truth nor a calibrated probability.
+2. **Bootstrapping**: Repeatedly sample the model's outputs and build an empirical distribution of its next token completions. This method can be costly to run at scale. Examples of this work include [this paper](https://www.alphaxiv.org/pdf/2406.05213) and [this paper](https://www.alphaxiv.org/abs/2305.19187), both of which propose black-box methods of evaluating model uncertainty through bootstrapping.
+3. **Verbalized confidence**: Prompt the model to state how confident it is in its answer. [Early work out of Anthropic](https://www.alphaxiv.org/abs/2207.05221) showed that this approach was very sensitive to prompting. [More recent work](https://www.alphaxiv.org/pdf/2607.20526) published in 2026 showed that models are still generally poor at verbalizing their own confidence, and that this might be unrelated to how accurate their responses are in reality.
 
-(Show that LLMs are often bad at calibrating their own probabilities - there's a few papers on this)
+Calibrating LLM responses as well as measuring calibration for LLMs is still an open area of research. LLMs are generally not explicitly trained to give uncertainty estimates, and any ability of theirs to do so is generally an artifact of the optimization process.
 
-This leaves some open questions around calibrating LLM responses:
+Errata:
+
+- Internal and verbalized methods of LLM calibration may be in fact closely related, see [this recent work from Apple](https://www.alphaxiv.org/abs/2610.00827?overview=01a261e5-608f-7d77-a0eb-2aa385aff693) to learn more.
 
 ## How can we think about calibration?
 
+For us to consider how to build calibrated machine learning models, we first need a framework for thinking about calibration.
+
 1. How do we measure calibration?
 2. How do we measure calibration in training data?
-3. How do we measure calibration in model training?
+3. How do we measure calibration in the annotators labeling the training data?
+4. How do we measure calibration in model training?
 
 ## How do we measure calibration?
 
-There are a few common metrics used for measuring how ...
+The two most common metrics for measuring a model's calibration are:
+
+1. Expected calibration error (ECE)
+2. Brier score
+
+Each of these metrics can be generalized to the multiclass case, but we'll focus on the binary class case for simplicity.
+
+### Expected calibration error (ECE)
+
+ECE partitions predictions into $M$ bins and compares the predicted probabilities to the actual observed frequencies in each bin. ECE is a weighted mean of the absolute difference between the predicted probabilities and observed probabilities within each bin.
+
+$$ECE = \sum_{m=1}^{M} \text{Proportion of bin to entire dataset} * |\text{Observed rate in bin} - \text{Predicted rate in bin}|$$
+
+More formally:
+
+$$ECE = \sum_{m=1}^{M} \frac{|B_m|}{N}|(\frac{1}{|B_m|}\sum_{i \in B_m}y_i) - (\frac{1}{|B_m|}\sum_{i \in B_m}\hat{p_i})|$$
+
+Given this example:
+
+| Observation | Predicted $P(Y=1)$ | Actual $y$ |
+| ---: | ---: | ---: |
+| 1 | 0.10 | 0 |
+| 2 | 0.20 | 0 |
+| 3 | 0.20 | 1 |
+| 4 | 0.40 | 0 |
+| 5 | 0.50 | 1 |
+| 6 | 0.60 | 0 |
+| 7 | 0.80 | 1 |
+| 8 | 0.80 | 1 |
+| 9 | 0.90 | 1 |
+| 10 | 0.90 | 0 |
+
+Let's say we have 3 equally spaced bins:
+
+| Bin | Count | Mean probability | Positive rate |
+| --- | ---: | ---: | ---: |
+| 0–1/3 | 3 | 0.1667 | 0.3333 |
+| 1/3–2/3 | 3 | 0.5000 | 0.3333 |
+| 2/3–1 | 4 | 0.8500 | 0.7500 |
+
+This would give us an ECE of:
+
+$$
+\begin{aligned}
+\text{ECE}
+&= 0.3 \lvert 0.3333 - 0.1667 \rvert \\
+&\quad + 0.3 \lvert 0.3333 - 0.5 \rvert \\
+&\quad + 0.4 \lvert 0.75 - 0.85 \rvert \\[6pt]
+&= 0.05 + 0.05 + 0.04 \\
+&= \boxed{0.14}
+\end{aligned}
+$$
+
+The ECE is a well-established way of measuring calibration. It has the benefit of allowing us to also decompose our error by bins, telling us what ranges of probabilities the model perhaps better or worse in. However, this can also be sensitive to our choice of binning as well.
+
+### Brier score
+
+The Brier score avoids binning altogether. Instead, it takes the mean squared error of the predictions.
+
+$$\text{Brier score (BS)} = \frac{1}{N} \sum_{i=1}^{N}(\hat{p_i} - y_i)^2, y_i \in \{0,1\}, \hat{p_i} \in [0,1]$$
+
+Like MSE, Brier score more heavily penalizes confident incorrect predictions than uncertain incorrect predictions.
+
+| Observation | Predicted probability | Actual | Squared error |
+| ---: | ---: | ---: | ---: |
+| 1 | 0.10 | 0 | 0.01 |
+| 2 | 0.20 | 0 | 0.04 |
+| 3 | 0.20 | 1 | 0.64 |
+| 4 | 0.40 | 0 | 0.16 |
+| 5 | 0.50 | 1 | 0.25 |
+| 6 | 0.60 | 0 | 0.36 |
+| 7 | 0.80 | 1 | 0.04 |
+| 8 | 0.80 | 1 | 0.04 |
+| 9 | 0.90 | 1 | 0.01 |
+| 10 | 0.90 | 0 | 0.81 |
+| Total | | | 2.36 |
+
+$$\text{Brier score} = \frac{2.36}{10} = 0.236$$
+
+[More recent calibration work](https://www.alphaxiv.org/pdf/2511.10282) often prefers the Brier score, though both ECE and Brier score are often reported, due to ECE's sensitivity to binning. However, for highly imbalanced classes, Brier scores can also be deceiving (e.g., on a problem with a 1% positive rate, a naive model that always predict 0.01 achieves a BS of 0.0099), and for these cases the Brier Skill Score (BSS) can be used as an alternative.
+
+## What if our ground truth is itself uncertain?
+
+... (unsure how to introduce? Will ask ChatGPT)
+
+### How do we measure the reliability of human annotators?
 
 - Cohen's kappa
 - Fleiss' kappa
@@ -146,6 +237,14 @@ Measuring calibration:
 - ECE
 - Brier score
 
+## What type of data often needs calibration (need to work on naming?)
+
+...
+
+## How do we train calibrated models?
+
+(Can introduce decision models here, and say that the focus is on that)
+
 Training:
 
 I think good to discuss as the evolution of 3 concepts:
@@ -154,6 +253,10 @@ I think good to discuss as the evolution of 3 concepts:
 2. DPO/PPO? (unsure if relevant to bring up here)
 3. RLVR
 4. RLCR
+
+Can break down across (1) optimization approaches and (2) reward signals. There are 3 kinds of reward signals: human feedback, verifiable rewards, and calibration rewards.
+
+(Better I think to frame this less as what each algorithm is, though we can breeze through an intro of each, and rather more around "what exactly is each approach/reward signal optimizing for w.r.t. calibration and subjective rewards?")
 
 An end-to-end worked out example:
 
