@@ -212,6 +212,8 @@ $$\text{Brier score} = \frac{2.36}{10} = 0.236$$
 
 So far, we've largely assumed that we know what the ground truth looks like. However, for many tasks, the ground truth is not straightforward.
 
+### Types of uncertainty
+
 We distinguish between two kinds of uncertainty:
 
 1. **Epistemic uncertainty (aka systematic uncertainty)**: a knowable uncertainty that could be solved with better information about the environment, the problem, etc. This can be thought of as a "knowable unknowns".
@@ -229,6 +231,8 @@ Let's take the example of flipping a coin:
 
 1. **Epistemic uncertainty**: We might not know if a coin is fair or not. If we flip 10,000 times though, we'll have a pretty confident sense of the bias of the coin.
 2. **Aleatoric uncertainty**: However, knowing the empirical probability of heads doesn't tell us with certainty what the outcome of the next coin flip is.
+
+### Uncertainty inherent in the task itself
 
 Consider the following questions that we might want an LLM to be able to answer:
 
