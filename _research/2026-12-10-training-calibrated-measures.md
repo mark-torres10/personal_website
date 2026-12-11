@@ -1,13 +1,4 @@
-# Developing models with calibrated measures
-
-## Outline
-
-...
-
-1. Training data
-2. Annotators
-3. Training
-4. Evals (maybe TBH this should go first, as it's always good to measure what good looks like first)
+# Developing calibrated language models for subjective tasks: a primer
 
 ## What is calibration?
 
@@ -219,7 +210,33 @@ $$\text{Brier score} = \frac{2.36}{10} = 0.236$$
 
 ## What if our ground truth is itself uncertain?
 
-... (unsure how to introduce? Will ask ChatGPT)
+So far, we've largely assumed that we know what the ground truth looks like. However, for many tasks, the ground truth is not straightforward.
+
+We distinguish between two kinds of uncertainty:
+
+1. **Epistemic uncertainty (aka systematic uncertainty)**: a knowable uncertainty that could be solved with better information about the environment, the problem, etc. This can be thought of as a "knowable unknowns".
+2. **Aleatoric uncertainty (aka stochastic uncertainty)**: an unknowable uncertainty that, even with perfect information about the environment, would still remain unknown. This can be thought of as "noise" or "unknowable unknowns".
+
+Epistemic uncertainty can be reduced if we have the right model for a stochastic process, while aleatoric uncertainty is uncertainty that remains even after we know the oracle probability distribution.
+
+We can describe uncertainty in the following way:
+
+$$
+\underbrace{\text{Uncertainty}}_{\text{Total}} = \underbrace{\text{Epistemic}}_{\text{Reducible}} + \underbrace{\text{Aleatoric}}_{\text{Irreducible}}
+$$
+
+Let's take the example of flipping a coin:
+
+1. **Epistemic uncertainty**: We might not know if a coin is fair or not. If we flip 10,000 times though, we'll have a pretty confident sense of the bias of the coin.
+2. **Aleatoric uncertainty**: However, knowing the empirical probability of heads doesn't tell us with certainty what the outcome of the next coin flip is.
+
+Consider the following questions that we might want an LLM to be able to answer:
+
+1. **Verifiable**: "What is the capital of France?": for this question, if the model is exposed to that information, it can learn it.
+2. **Future outcomes**: "Will it rain tomorrow?": this is inherently uncertain, so the model can make a probabilistic prediction.
+3. **Subjective**: "Is this comment offensive?": this is subjective and dependent on context, interpretation, and individual human preferences.
+
+We'll focus specifically on subjective questions for the rest of the writeup. For these types of questions, simply asking more people to provide their answers would reduce epistemic uncertainty, but it doesn't account for ...
 
 ### How do we measure the reliability of human annotators?
 
