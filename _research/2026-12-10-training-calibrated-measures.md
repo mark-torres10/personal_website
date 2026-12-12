@@ -334,15 +334,13 @@ IRR and Cohen's $\kappa$ are the two most commonly cited measures of annotator r
 
 ### Do these problems get solved if we use LLM annotators instead of human annotators?
 
-(Lots of possible papers here)
+What happens if we ask an LLM to do annotation instead of human annotators? This is a widely studied area of research given how much more scalable it is to annotate using language models. The findings, in large part, suggest that LLMs, especially modern ones, are good first pass annotators for many tasks and can generally predict what a pool of human annotators would label. The performance of LLM annotators depends on factors such as the complexity of the task and the fidelity to human performance required. [Research from 2023](https://www.alphaxiv.org/abs/2303.15056) and [2024](https://www.alphaxiv.org/pdf/2304.06588) found LLMs to outperform crowdsourced annotation workers for certain tasks, and [work published from Harvard in 2026](https://www.alphaxiv.org/abs/2609.22133) demonstrates that LLMs can annotate political science tasks on par with humans. The reliability and consistency of LLMs is still task-specific and a largely open-question, and [some research](https://www.alphaxiv.org/pdf/2512.09662 ) does suggest that aggregated LLM labels are generally well-calibrated against aggregated human labels, even if there is still poor calibration against individual labels.
 
-(One paper: [ChatGPT-4 Outperforms Experts and Crowd
-Workers in Annotating Political Twitter Messages
-with Zero-Shot Learning](https://www.alphaxiv.org/pdf/2304.06588))
+LLM-driven annotation is commonly used in a large part of AI development and research, often complemented by high-quality annotation labels from companies such as Mercor and Snorkel. At the present, LLM-driven annotations can, with caveats, be used as a cheap and lossy replacement for human annotations, and increasingly will likely get better as LLMs improve at [simulating human preferences](https://docs.google.com/presentation/d/1Cut03YMtsMFAKZo3l5LR3XblQBoz25DkCypbmZID8io/edit?usp=sharing).
 
 ### The implications of annotator reliability on building models for subjective tasks
 
-...
+Human disagreement in the training data isn't necessary bad. For subjective tasks, we ideally want to learn a representative range of human perspectives and opinions. However, we want to disambiguate between disagreement stemming from legitimate differences in perspectives as opposed to disagreement stemming from poor annotator reliability. By having a language for understanding annotator reliability, we can get a sense for what portion of the disagreement in our training data represents meaningful signal of human preferences that we then want our model to be able to learn.
 
 ## Training calibrated models for subjective tasks?
 
