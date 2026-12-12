@@ -296,21 +296,44 @@ $$\text{Var}(Y) = \mathbb{E}[\text{Var}(Y|X)] + \text{Var}(\mathbb{E}[Y|X])$$
 
 For a fixed item $X=x$ and given our free parameter $A$ representing the annotation variance by the choice of annotator, we can express this as:
 
-$$\text{Var}(Y|X=x) = $$
+$$
+\begin{aligned}
+\text{Var}(Y \mid X = x)
+&= \underbrace{\mathbb{E}_{A}[\text{Var}(Y \mid X = x, A)]}_{\text{Within-annotator variability}} \\
+&\quad + \underbrace{\text{Var}_{A}(\mathbb{E}[Y \mid X = x, A])}_{\text{Between-annotator variability}}
+\end{aligned}
+$$
 
-With this decomposition, we can 
-can be uncertain (poorly calibrated? Inconsistent?)
+This decomposition (not unique to our problem, but rather a rehashing of the law of total variance) helps us understand where to measure inconsistencies in our annotations.
 
-- poor training or annotations.
-- but also just legitimate differences in preferences, values, etc.
+To measure how consistent (or inconsistent) annotators are, we have a few commonly used measures:
 
-To measure this, we have a
+#### Inter-rater reliability (IRR)
+
+IRR is most often measured between two annotators, as the percentage of annotations that are shared between two annotators. An average IRR of 0.80 means that, across annotators agree with each other an average of 80% of the time. IRR is a basic reported metric, though it doesn't tell us anything about whether a certain IRR is good on the given dataset. Other measures exist to give us metrics normalized across contexts and datasets.
+
+#### Cohen's kappa
+
+Cohen's $\kappa$ takes the IRR and corrects it for what we would expect by chance given the marginal distributions of the annotators.
+
+For example, let's say we have the same task of rating comments as offensive or not, and Annotator A and B agree 85% of the time. In that setup, their IRR is 0.85. Let's say that Annotator A rates 40% of posts as being offensive, while Annotator B rates it as such 35% of the time. If we randomly reassign posts as offensive of not based on each annotator's base rates, they would both label a post offensive 14% of the time ($0.40 \times 0.35$) and non-offensive 39% of the time ($0.60 \times 0.65$), meaning that we expect that by chance, the two annotators would agree 53% of the time. The two annotators agreed 85% of the time, and by chance they would've agreed 53% of the time. There's 47% of agreement above and beyond chance that's on the table (100% - 53%), and the annotators agreed 32% above and beyond chance (85% - 53%), giving a Cohen's $\kappa$ value of 32/47, or 0.68.
+
+Cohen's $\kappa$ establishes a baseline for how much agreement we get for free, given individual labeling tendencies of each annotator, and then measures how much additional agreement was achieved. Cohen's $\kappa$ can be used as a measure of either inter-rater reliability (comparing two different annotators) or intra-rater reliability (comparing the same annotator across two time points or samples).
+
+Errata:
+
+- There exists a multi-annotator equivalent of this measure, called Fleiss' $\kappa$.
+- There is also a similar statistic, Krippendorf's $\alpha$, calculated similar to Cohen's $\kappa$, but from the perspective of disagreement, rather than agreement.
 
 ### How do we measure the consistency and uncertainty of human annotators?
 
 - Cohen's kappa
 - Fleiss' kappa
 - IRR
+
+#### More advanced measures of consistency
+
+1. 
 
 More advanced techniques
 
