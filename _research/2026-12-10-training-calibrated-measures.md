@@ -325,20 +325,12 @@ Errata:
 - There exists a multi-annotator equivalent of this measure, called Fleiss' $\kappa$.
 - There is also a similar statistic, Krippendorf's $\alpha$, calculated similar to Cohen's $\kappa$, but from the perspective of disagreement, rather than agreement.
 
-### How do we measure the consistency and uncertainty of human annotators?
-
-- Cohen's kappa
-- Fleiss' kappa
-- IRR
-
 #### More advanced measures of consistency
 
-1. 
+IRR and Cohen's $\kappa$ are the two most commonly cited measures of annotator reliability. Here are some more advanced measures that have been introduced:
 
-More advanced techniques
-
-- xRR
-- kRR
+- Cross-replication reliability (xRR): If we repeated the annotation experiment with another group of people, how consistently would individuals across groups agree? We may want to see if an experiment's results will replicate across different annotators. xRR allows us to compare annotators across experiments and replications for the same task. This is the generalized cross-replication version of Cohen's $\kappa$, [introduced by Google in 2021](https://aclanthology.org/2021.acl-long.548.pdf).
+- k-rater reliability (kRR): If we repeated the annotation experiment, how reliably would we reproduce the aggregated labels? This is important to consider as most machine learning tasks are trained on majority labels, but measures like IRR and Cohen's $\kappa$ work at the level of individual annotators. kRR tries to reconcile this gap by reviewing the aggregated majority labels and comparing them against the labels provided by $k$ random new annotators given the same items.
 
 ### Do these problems get solved if we use LLM annotators instead of human annotators?
 
