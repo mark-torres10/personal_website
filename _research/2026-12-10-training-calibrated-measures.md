@@ -47,7 +47,7 @@ An LLM is a next-token predictor. For example, given "The capital of France is" 
 
 1. The string "The capital of France is" is transformed into an embedding.
 2. Through a series of transformer and MLP layers, it gets transformed into a hidden representation $h$.
-3. This hidden representation is then projected onto an unembedding matrix, which takes as input the hidden representation $h$ and projects it against a vocabulary $V$ of possible tokens. This creates our *logits*, where each possible token (with dimensionality $|V|$) is weighted by the hidden representation $h$.
+3. This hidden representation is then projected onto an unembedding matrix, which takes as input the hidden representation $h$ and projects it against a vocabulary $V$ of possible tokens. This creates our *logits*, where each possible token (with dimensionality $\lvert V \rvert$) is weighted by the hidden representation $h$.
 4. These logits are then turned into a probability distribution by passing them into a softmax function.
 5. When we're just using ChatGPT ourselves and asking this question (aka *inference*), the model generally gives us whatever next token was most likely. We can modify this with the temperature parameter, which just weights the logits, before softmaxing, to more evenly distribute mass and make less likely tokens more likely to be sampled.
 6. When we're actually building an LLM (aka *training*), we use a loss function (typically something like the negative log-likelihood of the correct token).
@@ -371,6 +371,18 @@ I think good to discuss as the evolution of 3 concepts:
 Can break down across (1) optimization approaches and (2) reward signals. There are 3 kinds of reward signals: human feedback, verifiable rewards, and calibration rewards.
 
 (Better I think to frame this less as what each algorithm is, though we can breeze through an intro of each, and rather more around "what exactly is each approach/reward signal optimizing for w.r.t. calibration and subjective rewards?" How does RLHF treat subjective tasks? How about RLVR? How about RLCR?)
+
+### Rewards and their effects on training models for subjective tasks
+
+Let's discuss three general rewards for model development and their effects on learned behaviors for subjective tasks.
+
+1. RLHF
+2. RLVR
+3. RLCR
+
+RLHF generally is concerned witih producing desirable behavior, rather than learning calibrated representations of disagreement on subjective tasks.
+
+(TODO: can see if the RLCR paper has some stuff on this? Or I can TBH take the Civil Comments dataset and fine-tune a model based on RLHF, RLVR, and RLCR, and display the differences myself)
 
 An end-to-end worked out example:
 
