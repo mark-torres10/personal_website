@@ -342,7 +342,70 @@ LLM-driven annotation is commonly used in a large part of AI development and res
 
 Human disagreement in the training data isn't necessary bad. For subjective tasks, we ideally want to learn a representative range of human perspectives and opinions. However, we want to disambiguate between disagreement stemming from legitimate differences in perspectives as opposed to disagreement stemming from poor annotator reliability. By having a language for understanding annotator reliability, we can get a sense for what portion of the disagreement in our training data represents meaningful signal of human preferences that we then want our model to be able to learn.
 
-## Training calibrated models for subjective tasks?
+## Training calibrated models for subjective tasks
+
+(Now we discuss)
+
+## Our example problem
+
+In this section, we'll use the same running example as before:
+
+- Our task is "can we train a model that can tell if a post or comment online is offensive?"
+- We collect 20,000 unique posts.
+- For each post, we get 5 human annotations. This gives us a total of 100,000 annotations.
+
+### What do we want our model to learn?
+
+We need to define specifically what it is that our model is trying to learn. Let's say that, as with our running example, we want to build a model to predict whether or not a post is offensive, and for a given post, it returns the label "offensive" with $p=0.9$. What does $p=0.9$ mean?
+
+1. **Prevalence**: $p$ can represent the proportion of people who would agree with that label. For example, a $p$ of 0.9 might mean that, if you asked 10 people "does this post have offensive content", 9 out of 10 would say yes.
+2. **Confidence**: $p$ can represent how confident someone is about their prediction. For example $p=0.9$ might mean that a human (or model) is 90% sure that there is offensive content in the post.
+3. **Severity**: $p$ can represent the severity of a label. For example, given Post A ($p=0.6$) and Post B ($p=0.3$), we might claim that Post A is twice as offensive as Post B.
+
+We'll take inspiration from the [Perspective API](https://support.perspectiveapi.com/s/about-the-api-faqs?language=en_US), an API developed by Google's Jigsaw team with the expressed purpose of improving online conversations. Moderating online conversations requires being able to build machine learning classifiers for subjective traits such as toxicity and agreeableness, so the team has spent years thinking about our current problem.
+
+For the Perspective API, probabilities returned by their model indicate *prevalence*; a probability of 0.9 suggests that out of 10 people, 9 would agree with the label assigned. We also will use this definition. This allows us to:
+
+1. Bypass questions around confidence and comparison, both of which are difficult to clearly describe and therefore calibrate.
+2. Crowdsource the operationalization of certain terms. We don't have to deeply train any annotators on a specific definition, nor do we have to defend a very specific and nuanced definition of a concept, instead leaving it to annotators to evaluate using their judgment.
+3. Generalize across different perspectives. Annotators will use different perspectives and evaluation criteria, and we don't want our model to insist on using a single person's viewpoints. Rather, we want our model to generalize across perspectives.
+
+### Soft vs. hard labels
+
+Each annotator labels a post as either offensive or not. We collect those annotations and then decide what label to assign per post. We have two ways of doing this:
+
+1. **Hard label**: We take the majority class as the label. This creates an easy training signal (strictly binary), but it discards disagreement.
+2. **Soft label**: We take the average label. This is more challenging to learn but it preserves disagreement.
+
+It might look something like this:
+
+
+
+### Supervised learning for calibrated distributions
+
+(Discuss hard and soft labels)
+
+(Actually add the setup)
+
+...
+
+### The transition to reinforcement learning
+
+...
+
+#### RLHF
+
+...
+
+#### RLVR
+
+...
+
+#### RLCR
+
+...
+
+For its reward function, RLCR takes the RLVR binary reward function and penalizes it by a calibration term based on the Brier score.
 
 ### How can we define uncertainty as a training objective?
 
