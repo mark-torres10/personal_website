@@ -379,13 +379,76 @@ Each annotator labels a post as either offensive or not. We collect those annota
 
 It might look something like this:
 
+| Post | Individual annotations | Hard label (majority) | Soft label |
+| --- | --- | ---: | ---: |
+| A | 1, 1, 1, 1, 1 | 1 | 1.0 |
+| B | 1, 1, 1, 1, 0 | 1 | 0.8 |
+| C | 1, 1, 1, 0, 0 | 1 | 0.6 |
+| D | 1, 1, 0, 0, 0 | 0 | 0.4 |
+| E | 1, 0, 0, 0, 0 | 0 | 0.2 |
+| F | 0, 0, 0, 0, 0 | 0 | 0.0 |
 
+Let's assume that we're using a language model with a binary classification head. We learn a single scalar logit:
+
+$$w \in \mathbb{R}^{768}, b \in \mathbb{R}$$
+$$z = h^{\top}w + b, z \in \mathbb{R}^{1x1}$$
+
+We then apply a sigmoid to get the probability given the logit:
+
+$$p = \sigma(z) = \frac{1}{1 + \exp^{-z}}$$
+
+To evaluate this, we can use binary cross-entropy loss (BCE):
+
+$$L(y,p) = -y \log p - (1-y) \log(1-p)$$
+
+This has two parts:
+
+1. $-y\log p$: penalizes assigning insufficient probability to the positive class.
+2. $-(1-y)\log(1-p)$ penalizes assigning insufficient probability to the negative class.
+
+#### Option A: Training with hard labels
+
+When we train with a hard label, the model is incentivized to maximize the probability assigned. Let's take the case for example where our hard label is $y=1$:
+
+Our loss is:
+
+$$L = -1\log p - (1-1) \log (1-p) = -\log p$$
+
+This loss is minimized with a higher probability $p$: $$\log (1) = 0 \rightarrow \text{Loss = 0}$$
+$$\log(0.1) = -1, \rightarrow \text{Loss = 1} $$
+$$\log(0.01) = -2, \rightarrow \text{Loss = 2}$$
+
+#### Option B: Training with soft labels
+
+If we train with soft labels, our label becomes the proportion of offensive judgments. Let's say that 4/5 people rated a post as offensive, giving us $q=0.8$.
+
+If we substitute that into the same loss function:
+
+$$L = (-0.8) \log p - 0.2 \log (1-p)$$
+
+Our loss is now simultaneously penalized for both (a) assigning too little probability to the offensive class and too little probability to the non-offensive class.
+
+The hard label only cares about if the prediction is correct and if it assigns a high probability, whereas the soft label cares about assigning the correct probability.
+
+In fact, we can actually empirically show that, when using soft-label predictions, the loss is minimized when the predicted probability matches the actual probability:
+
+$$L = -q \log p - (1-q) \log (1-p)$$
+
+If we differentiate with respect to $p$:
+
+$$\frac{\partial L}{\partial p} = -\frac{q}{p} + \frac{1-q}{1-p} \rightarrow \frac{-q(1-p) + p(1-q)}{p(1-p)}$$
+
+$$\frac{\partial L}{\partial p} = \frac{p-q}{p(1-p)}$$
+
+Setting equal to zero to find the minimum:
+
+$$\frac{p-q}{p(1-p)} = 0 \rightarrow p^{*} = q$$
+
+Theoretically, the optimal solution has the model learning the value that approximates the real distribution probability. Of course, a real model will have lots of training examples. But, defining our problem in this way gets us closer to a model that learns a calibrated representation of our problem.
+
+During backpropagation, using soft labels makes weight updates smoother (since the delta being backpropagated isn't as extreme). Hard labels push the model towards certainty, while soft labels push it towards something that more directly approximates a wider range of values.
 
 ### Supervised learning for calibrated distributions
-
-(Discuss hard and soft labels)
-
-(Actually add the setup)
 
 ...
 
