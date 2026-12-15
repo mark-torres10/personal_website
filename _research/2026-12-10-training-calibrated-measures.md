@@ -344,15 +344,26 @@ Human disagreement in the training data isn't necessary bad. For subjective task
 
 ## Training calibrated models for subjective tasks
 
-(Now we discuss)
+Now we'll consider some of the factors related to developing calibrated models for subjective tasks. For simplicity's sake, we'll assume that the models are designed to do one specific task really well, rather than being a more generic language model or decision model.
 
-## Our example problem
-
-In this section, we'll use the same running example as before:
+We'll use the same running example as before:
 
 - Our task is "can we train a model that can tell if a post or comment online is offensive?"
 - We collect 20,000 unique posts.
 - For each post, we get 5 human annotations. This gives us a total of 100,000 annotations.
+
+### The decisions for us to consider
+
+There are a few decisions for us to consider when developing our model:
+
+1. What do we want our model to learn?
+2. Do we want to use soft or hard labels?
+3. What's the training objective?
+4. What optimization method do we want to consider?
+5. What model architecture do we want to use?
+6. How do we update parameters?
+
+We'll do a deeper dive on a subset of these as it pertains to these decisions being affected by our goal of learning subjective tasks in particular.
 
 ### What do we want our model to learn?
 
@@ -448,13 +459,23 @@ Theoretically, the optimal solution has the model learning the value that approx
 
 During backpropagation, using soft labels makes weight updates smoother (since the delta being backpropagated isn't as extreme). Hard labels push the model towards certainty, while soft labels push it towards something that more directly approximates a wider range of values.
 
-### Supervised learning for calibrated distributions
+### Model development: supervised learning
+
+One straightforward option to consider is using supervised learning to learn the intended behavior. We can consider a setup such as:
+
+1. Taking an existing language model.
+2. Adding a classifier head.
+3. Fine-tuning the classifier head on the specific task.
+
+### Model development: reinforcement learning
 
 ...
 
-### The transition to reinforcement learning
+### Reward design
 
-...
+Modern reinforcement learning gives us the tools for fine-tuning language models to exhibit behaviors that, though they may be difficult to define, we can grade and evaluate.
+
+Reinforcement learning is used in modern language models to reshape ... and ...
 
 #### RLHF
 
@@ -480,6 +501,13 @@ Consider a machine learning model developed to learn subjective tasks. What exac
 Neither option is inherently wrong. However, a model that is strong at predicting the majority opinion might not be able to give a calibrated representation of the distribution of values in the population. For subjective tasks, we may want to have a way to learn the distribution of values, which lets us ask questions such as "what percentage of people would find this offensive" or "what subset of people would find this offensive".
 
 (Can models do this out of the box without being trained on it? I presume to some degree, but what goes wrong?)
+
+(Discuss at a high level, as specific architecture versions are discussed in work such as https://arxiv.org/pdf/2612.17970, for how to create better decision models)
+
+### Model development: decision models
+
+...
+
 
 ## How do we train calibrated models?
 
