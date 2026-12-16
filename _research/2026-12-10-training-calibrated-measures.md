@@ -556,12 +556,6 @@ For each training example (or minibatch), the process might look something like 
 4. Calculate binary cross-entropy.
 5. Backpropagate accordingly.
 
-### Model development: decision models
-
-We may also consider ...
-
-[Rao et al., (2026)](https://arxiv.org/pdf/2612.17970) write a good review of the different ways that decision models have been designed.
-
 ### Possible model development alternatives
 
 We might consider two alternative approaches towards developing models for this specific task:
@@ -574,6 +568,24 @@ We might be interested in reinforcement learning if we want to maintain the mode
 2. We don't have an open-ended or sequential decision-making problem that would require the model to sample multiple strategies and work on longer-horizon tasks. This task is easily verifiable (holding data and annotator biases constant), and a lot of the work comes in defining what we are verifying against, rather than any sort of complexity inherent in the task itself.
 3. Reinforcement learning incentivizes models to [put probability mass on high reward outputs and express overconfidence](https://arxiv.org/pdf/2603.09117) without a correction for uncertainty (though approaches such as [RLCR](https://arxiv.org/pdf/2507.16806) try to correct for this).
 
-(Can models do this out of the box without being trained on it? I presume to some degree, but what goes wrong?)
+#### Why not decision models?
 
-(Discuss at a high level, as specific architecture versions are discussed in work such as https://arxiv.org/pdf/2612.17970, for how to create better decision models)
+We may also consider using decision models for this task. Decision models are a new form of language model, introduced by [Jev](https://typesafe.ai/blog/introducing-system-one-models-and-jev), designed for calibrated decision-making tasks. [Rao et al., (2026)](https://arxiv.org/pdf/2612.17970) and [this writeup by Cameron Wolfe](https://cameronrwolfe.substack.com/p/decision-models) are good resources for learning more about decision models. I [previously wrote an article](https://markptorres.com/research/2026-09-19-using-jev-for-classification) describing using Jev for social science tasks.
+
+[Baseten](https://labs.baseten.co/articles/mammoth-1-and-elephant-1-frontier-decision-models) wrote a comprehensive article on building their own open-weight decision models by fine-tuning Qwen. They describe the full process of developing the decision models, including:
+
+1. Architectural changes made to the Qwen architecture to support decision models.
+2. The data mixture used.
+3. Training objective.
+
+The loss function they use is cross-entropy plus a Brier term (a correction objective similar in spirit to RLCR):
+
+$$\text{Loss} = - \sum_{i=1}^N y_i \log p_i + \lambda \sum_{i=1}^k (p_i - y_i)^2, \lambda = 1$$
+
+We could arguably use decision models and it is an empirical question worth testing. However, the loss function they use for training the model mirrors our supervised learning task. Therefore, any improvements we expect to see would likely just come from (a) the architectural changes proposed in this approach, or (b) the extensive fine-tuning on the specific data mix used.
+
+A natural baseline, then, is to start with supervised learning, see the results, and then consider the option of a decision model, noting that the calibration-specifc loss function for decision models can just as well be used for supervised learning. The [Baseten writeup](https://labs.baseten.co/articles/mammoth-1-and-elephant-1-frontier-decision-models) as well as [Rao et al. (2026)](https://arxiv.org/pdf/2612.17970) are good references for specifics in model architecture and model training specs.
+
+## Conclusion
+
+...
