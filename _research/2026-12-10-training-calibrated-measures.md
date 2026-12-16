@@ -10,7 +10,7 @@ categories:
 permalink: /research/2026-12-10-training-calibrated-measures
 ---
 
-# Developing calibrated language models for subjective tasks: a primer
+# Developing specialized calibrated language models for subjective tasks: a primer
 
 ## What is calibration?
 
@@ -588,4 +588,12 @@ A natural baseline, then, is to start with supervised learning, see the results,
 
 ## Conclusion
 
-...
+When building specialized calibrated models for subjective tasks, the work encompasses more than just training a model to get the right answer:
+
+1. What does it mean to be correct when humans themselves disagree?
+2. Whose perspectives do we want our model to represent?
+3. What are we measuring, and how reliably can we measure it?
+4. What behavior does our training objective promote, and is this what we intended?
+5. What does uncertainty mean for our task, and how can our model represent it?
+
+By learning distributions of human judgments rather than predicting majority opinions, we can design systems that better represent the diversity of human perspectives. This is especially true as we consider models being used beyond just verifiable tasks, but rather are being closely integrated into social spaces alongside humans. Model development for subjective tasks should reflect the messy reality of human disagreement, not by attempting to eliminate uncertainty, but by learning to accurately characterize it.
