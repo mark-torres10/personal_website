@@ -143,6 +143,7 @@ The two most common metrics for measuring a model's calibration are:
 
 1. Expected calibration error (ECE)
 2. Brier score
+3. Cross-entropy
 
 Each of these metrics can be generalized to the multiclass case, but we'll focus on the binary class case for simplicity.
 
@@ -219,6 +220,80 @@ Like MSE, Brier score more heavily penalizes confident incorrect predictions tha
 $$\text{Brier score} = \frac{2.36}{10} = 0.236$$
 
 [More recent calibration work](https://www.alphaxiv.org/pdf/2511.10282) often prefers the Brier score, though both ECE and Brier score are often reported, due to ECE's sensitivity to binning. However, for highly imbalanced classes, Brier scores can also be deceiving (e.g., on a problem with a 1% positive rate, a naive model that always predict 0.01 achieves a BS of 0.0099), and for these cases the Brier Skill Score (BSS) can be used as an alternative.
+
+### Cross entropy
+
+Cross entropy is another score that we could optimize against. [Here is a primer on how cross entropy works](https://huggingface.co/blog/royswastik/cross-entropy-simplified). Cross-entropy is commonly used in supervised learning, but it also can be used for calibration. Cross-entropy has the useful property of penalizing confident incorrect answers, which is often used in supervised learning to push models towards correctness, but for our case can also improve calibration.
+
+Conceptually, if it's expensive and costly to be confident and incorrect, the optimal solution would be for a model to properly hedge its bets and calibrate its response.
+
+For a single outcome, the cross entropy loss is:
+
+$$\text{Loss} = -\log(p_{\text{observed}})$$
+
+Consider the case where we have a model predict if an online comment is offensive:
+
+| Model | P(Offensive) | Loss if offensive | Loss if not offensive |
+|---|---:|---:|---:|
+| A | 0.51 | 0.673 | 0.713 |
+| B | 0.80 | 0.223 | 1.609 |
+| C | 0.99 | 0.010 | 4.605 |
+
+We see that the more confident a model is that a piece of text is offensive, the more severely it gets penalized if it's in fact not offensive.
+
+Consider the scenario where the comment is not offensive, but we predict it is offensive with probability $p$. In this scenario:
+
+$$\text{Loss(p)} = -\log(1-p)$$
+
+If we take the first derivatives:
+
+$$\frac{\partial L}{\partial p} = \frac{1}{1-p}$$
+
+Given this derivative, if we then take the limit:
+
+$$\lim_{p \rightarrow 1} -\log(1-p) \rightarrow \infty$$
+
+The more confident a model is *and* it turns out to be incorrect, the more the cross entropy loss function penalizes it.
+
+We'll be using binary cross entropy (BCE) for our problem. Let $Y \in \{0,1\}$ be the sample space for outputs, $p$ be the probability of $Y=1$, and $1-p$ be the probability of $Y=0$. In that setup, there are two possible losses.
+
+$$
+L(y, p) =
+\begin{cases}
+-\log p & y = 1 \\
+-\log(1 - p) & y = 0
+\end{cases}
+$$
+
+We can combine these into a single expression with two terms (of which, only one will be expressed at a time).
+
+$$
+L(y, p) = \boxed{-y \log p - (1 - y) \log(1 - p)}
+$$
+
+Calculating this across a dataset of size $n$ gives us BCE:
+
+$$\text{BCE} = -\frac{1}{n}\sum_{i=1}^N [y_i \log p_i + (1-y_i) \log(1-p_i)]$$
+
+We see that, given the BCE cost function, in expectation the optimal prediction $\hat{p}$ matches the true population distribution $q$, giving us a calibrated measure. Given:
+
+$$L(q, p) = -q \log p - (1 - q) \log(1 - p)$$
+
+If we take derivatives w.r.t. $p$:
+
+$$\frac{\partial L}{\partial p} = -\frac{q}{p} + \frac{1+q}{1-p} = \frac{p-q}{p(1-p)}$$
+
+Setting this first derivative equal to zero:
+
+$$\frac{p-q}{p(1-p)} = 0 \rightarrow p^* = q$$
+
+For $0 < p < 1$, this function is strictly convex, and we see with the second derivative that this optimal solution is the global minimum:
+
+$$\frac{\partial^2 L}{\partial p^2} = \frac{q}{p^2} + \frac{1-q}{(1-p)^2} > 0$$
+
+Errata:
+
+- Cross-entropy, like the Brier score, turns out to be a proper scoring rule, one where the unique optimal strategy, in expectation, is to learn the true distribution.
 
 ## What if our ground truth is itself uncertain?
 
@@ -461,83 +536,44 @@ During backpropagation, using soft labels makes weight updates smoother (since t
 
 ### Model development: supervised learning
 
-One straightforward option to consider is using supervised learning to learn the intended behavior. We can consider a setup such as:
+The most straightforward option to consider is using supervised learning to learn the intended behavior. We can consider a setup such as:
 
-1. Taking an existing language model.
-2. Adding a classifier head.
-3. Fine-tuning the classifier head on the specific task.
+1. Load an existing language model.
+2. Add a classifier head (or fine-tuning the existing unembedding layer).
+3. Define the output (either a single sigmoid probability from the classifier head, or normalized probabilities generated from the logits of the unembedding layer).
+4. Fine-tune the model accordingly.
 
-### Model development: reinforcement learning
+We can consider two ways of fine-tuning the weights:
 
-...
+1. Head-only training (or the unembedding layer).
+2. LoRA fine-tuning.
 
-### Reward design
+For each training example (or minibatch), the process might look something like this:
 
-Modern reinforcement learning gives us the tools for fine-tuning language models to exhibit behaviors that, though they may be difficult to define, we can grade and evaluate.
+1. Pass the post through the language model.
+2. Obtain the predicted probability $\hat{p}$.
+3. Retrieve the soft label $q$.
+4. Calculate binary cross-entropy.
+5. Backpropagate accordingly.
 
-Reinforcement learning is used in modern language models to reshape ... and ...
+### Model development: decision models
 
-#### RLHF
+We may also consider ...
 
-...
+[Rao et al., (2026)](https://arxiv.org/pdf/2612.17970) write a good review of the different ways that decision models have been designed.
 
-#### RLVR
+### Possible model development alternatives
 
-...
+We might consider two alternative approaches towards developing models for this specific task:
 
-#### RLCR
+#### Why not reinforcement learning?
 
-...
+We might be interested in reinforcement learning if we want to maintain the model's generative capabilities. However, there are a few reasons for us to err towards using other approaches.
 
-For its reward function, RLCR takes the RLVR binary reward function and penalizes it by a calibration term based on the Brier score.
-
-### How can we define uncertainty as a training objective?
-
-Consider a machine learning model developed to learn subjective tasks. What exactly do we want it to learn?
-
-1. Predicting the majority opinion: the model becomes good at predicting what the majority of annotators would rate as offensive or not.
-2. Sampling the opinion of a random person: the model can randomly sample from its learned distribution to predict if an individual annotator would find a comment offensive or not.
-
-Neither option is inherently wrong. However, a model that is strong at predicting the majority opinion might not be able to give a calibrated representation of the distribution of values in the population. For subjective tasks, we may want to have a way to learn the distribution of values, which lets us ask questions such as "what percentage of people would find this offensive" or "what subset of people would find this offensive".
+1. If we want strictly a classifier, then a supervised learning approach is much more straightforward. A solution around reinforcement learning has more degrees of freedom and sources of variance for us to consider. We would have to consider how we define a reward, define a reward model, and how we sample our responses and assign rewards accordingly. In contrast, for a supervised learning approach, we can directly optimize against the explicit cost function and backpropagate.
+2. We don't have an open-ended or sequential decision-making problem that would require the model to sample multiple strategies and work on longer-horizon tasks. This task is easily verifiable (holding data and annotator biases constant), and a lot of the work comes in defining what we are verifying against, rather than any sort of complexity inherent in the task itself.
+3. Reinforcement learning incentivizes models to [put probability mass on high reward outputs and express overconfidence](https://arxiv.org/pdf/2603.09117) without a correction for uncertainty (though approaches such as [RLCR](https://arxiv.org/pdf/2507.16806) try to correct for this).
 
 (Can models do this out of the box without being trained on it? I presume to some degree, but what goes wrong?)
 
 (Discuss at a high level, as specific architecture versions are discussed in work such as https://arxiv.org/pdf/2612.17970, for how to create better decision models)
-
-### Model development: decision models
-
-...
-
-
-## How do we train calibrated models?
-
-(Can introduce decision models here, and say that the focus is on that)
-
-Training:
-
-I think good to discuss as the evolution of 3 concepts:
-
-1. RLHF
-2. DPO/PPO? (unsure if relevant to bring up here)
-3. RLVR
-4. RLCR
-
-Can break down across (1) optimization approaches and (2) reward signals. There are 3 kinds of reward signals: human feedback, verifiable rewards, and calibration rewards.
-
-(Better I think to frame this less as what each algorithm is, though we can breeze through an intro of each, and rather more around "what exactly is each approach/reward signal optimizing for w.r.t. calibration and subjective rewards?" How does RLHF treat subjective tasks? How about RLVR? How about RLCR?)
-
-### Rewards and their effects on training models for subjective tasks
-
-Let's discuss three general rewards for model development and their effects on learned behaviors for subjective tasks.
-
-1. RLHF
-2. RLVR
-3. RLCR
-
-RLHF generally is concerned witih producing desirable behavior, rather than learning calibrated representations of disagreement on subjective tasks.
-
-(TODO: can see if the RLCR paper has some stuff on this? Or I can TBH take the Civil Comments dataset and fine-tune a model based on RLHF, RLVR, and RLCR, and display the differences myself)
-
-An end-to-end worked out example:
-
-...
