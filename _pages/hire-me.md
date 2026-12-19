@@ -9,7 +9,7 @@ author_profile: true
 
 If you have a problem you want to solve with AI, the hardest part is knowing what problems AI should be solving for your company and which of the many possible AI solutions is right for you. Here's why I can help you make that call:
 
-- I've built AI solutions from the ground-up for Silicon Valley startups.
+- I've built AI solutions from the ground-up for multiple startups, working closely with executive leadership as a fractional Head of AI.
 - I've advised small and medium sized businesses on the problems they already have, and on where AI works in those workflows and where it does not.
 - I've published cutting-edge AI research, through my work with Yale University and Northwestern University and in prestigious journals like Nature, and been cited in outlets such as BBC and Washington Post.
 
