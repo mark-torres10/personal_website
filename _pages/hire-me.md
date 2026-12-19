@@ -12,6 +12,7 @@ If you have a problem you want to solve with AI, the hardest part is knowing wha
 - I've built AI solutions from the ground-up for multiple startups, working closely with executive leadership as a fractional Head of AI.
 - I've advised small and medium sized businesses on the problems they already have, and on where AI works in those workflows and where it does not.
 - I've published cutting-edge AI research, through my work with Yale University and Northwestern University and in prestigious journals like Nature, and been cited in outlets such as BBC and Washington Post.
+- I provide thought leadership on AI trends in industry, through my affiliations with groups such as [Chicago Data and AI](https://www.chicagodataandai.com/profile/markptorres129853/profile) and [PyData Chicago](https://www.youtube.com/watch?v=J974ioFjVF0).
 
 If you work with me, you get a clear read on which problem to solve first, a current view of what AI can actually do, and a working system your team can evaluate.  I bring startup acumen, experience with the kinds of problems businesses solve with AI, and the latest advancements in AI, and I'll work with you on your specific problems and craft a custom solution that works for you.
 
