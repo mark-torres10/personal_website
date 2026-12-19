@@ -21,9 +21,9 @@ If you work with me, you get a clear read on which problem to solve first, a cur
 
 - [Convene](https://app.convene.life/), a consumer app for personal growth. Served as fractional Head of AI. Set the AI product direction, advised leadership on privacy, security, cost, and roadmap tradeoffs, and shipped the production AI system powering the live member experience.
 
-- Groupwise: a Yale-founded group building AI algorithms for clients in the finance sector. Set the strategy for AI algorithm development and deployment, built the initial web app, and developed foundational algorithms.
+- Ponte AI, an AI company building products for sports and entertainment. Served as fractional Head of AI. Set the initial AI strategy, advised leadership on investment roadmap and AI cost, and shipped the first AI-enabled production systems: custom voice and video agents, CRM automation, and interactive AI for inbound calls.
 
-- Ponte AI, an AI company building products for sports and entertainment. Set the initial AI strategy, advised leadership on investment roadmap and AI cost, and shipped the first AI-enabled production systems: custom voice and video agents, CRM automation, and interactive AI for inbound calls.
+- Groupwise: a Yale-founded group building AI algorithms for clients in the finance sector. Set the strategy for AI algorithm development and deployment, built the initial web app, and developed foundational algorithms.
 
 - [Hunala](https://news.yale.edu/2020/06/05/yale-app-hunala-aims-be-waze-coronavirus): a Yale-founded disease-tracking app. Developed core predictive algorithms for >20,000 daily users.
 
