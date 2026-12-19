@@ -24,6 +24,8 @@ If you work with me, you get a clear read on which problem to solve first, a cur
 
 - Ponte AI, an AI company building products for sports and entertainment. Served as fractional Head of AI. Set the initial AI strategy, advised leadership on investment roadmap and AI cost, and shipped the first AI-enabled production systems: custom voice and video agents, CRM automation, and interactive AI for inbound calls.
 
+- [Systima Capital](https://www.systimacapital.com/): Developed initial MCP servers, data automations, and agentic pipelines for automating research and back-office work related to deal sourcing and financial reporting.
+
 - Groupwise: a Yale-founded group building AI algorithms for clients in the finance sector. Set the strategy for AI algorithm development and deployment, built the initial web app, and developed foundational algorithms.
 
 - [Hunala](https://news.yale.edu/2020/06/05/yale-app-hunala-aims-be-waze-coronavirus): a Yale-founded disease-tracking app. Developed core predictive algorithms for >20,000 daily users.
